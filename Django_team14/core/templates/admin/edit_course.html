@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 550px;">
+        <a href="{% url 'admin_courses' %}" style="color: var(--text-muted); font-size: 0.9rem; display: inline-block; margin-bottom: 1rem;">&larr; 返回課程列表</a>
+        <h2 class="text-center mb-4" style="color: var(--primary);">編輯課程</h2>
+        <p style="color: var(--text-muted); text-align: center; margin-bottom: 2rem;">
+            課程: <strong>{{ course.name }}</strong> ({{ course.course_code }})
+        </p>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-error" style="margin-bottom: 1rem;">
+                    <strong>請檢查輸入資料：</strong>
+                    {% for field, errors in form.errors.items %}
+                        <div>{{ field }}: {{ errors|join:", " }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" style="font-weight: 600;">{{ field.label }}</label>
+                {{ field.errors }}
+                {{ field }}
+            </div>
+            {% endfor %}
+
+            <div class="flex-between mt-4">
+                <a href="{% url 'admin_courses' %}" class="btn btn-secondary">取消</a>
+                <button type="submit" class="btn btn-primary">保存變更</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

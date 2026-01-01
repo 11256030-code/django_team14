@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="zh-hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}校務系統{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800&display=swap" rel="stylesheet">
+</head>
+<body>
+    <nav class="navbar">
+        <a href="/" class="brand">校務系統</a>
+        <div class="nav-links">
+            {% if user.is_authenticated %}
+                {% if user.role == 'admin' %}
+                    <a href="{% url 'admin_dashboard' %}" class="nav-link">管理儀表板</a>
+                {% elif user.role == 'teacher' %}
+                    <a href="{% url 'teacher_dashboard' %}" class="nav-link">教師儀表板</a>
+                {% elif user.role == 'student' %}
+                    <a href="{% url 'student_dashboard' %}" class="nav-link">我的課程</a>
+                {% endif %}
+                <div style="display: flex; align-items: center; gap: 0.5rem;" class="nav-link">
+                    {% if user.avatar %}
+                        <img src="{{ user.avatar.url }}" alt="avatar" style="width: 24px; height: 24px; border-radius: 50%; object-fit: cover;">
+                    {% endif %}
+                    <span>你好, {{ user.name|default:user.username }}</span>
+                </div>
+                <a href="{% url 'edit_profile' %}" class="nav-link" style="font-size: 0.85rem;">修改個人資訊</a>
+                <form action="{% url 'logout' %}" method="post" style="display:inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-link btn-link" style="background:none; border:none; padding:0; font:inherit; cursor:pointer;">登出</button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}" class="nav-link">登入</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <main class="container">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        {% block content %}
+        {% endblock %}
+    </main>
+</body>
+</html>

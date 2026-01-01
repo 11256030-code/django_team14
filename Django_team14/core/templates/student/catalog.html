@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4 flex-between">
+    <div>
+        <a href="{% url 'student_dashboard' %}" style="color: var(--text-muted); font-size: 0.9rem;">&larr; 返回我的課程</a>
+        <h1 style="color: var(--primary); margin-top: 0.5rem;">課程列表</h1>
+        <p style="color: var(--text-muted);">瀏覽並選擇您想要修習的課程。</p>
+    </div>
+</div>
+
+<div class="grid grid-3">
+    {% for course in courses %}
+    <div class="glass-card">
+        <h3 style="margin-bottom: 0.5rem;">{{ course.name }}</h3>
+        <p style="font-weight: 600; color: var(--secondary);">{{ course.course_code }}</p>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 0.5rem;">
+            {{ course.year }} - 第 {{ course.semester }} 學期
+        </p>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            教師: {{ course.teacher.user.name }}
+        </p>
+
+        {% if course.is_enrolled %}
+            <button disabled class="btn btn-secondary" style="width: 100%; opacity: 0.5; cursor: default;">已加入</button>
+        {% else %}
+            <form action="{% url 'enroll_course' course.pk %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-primary" style="width: 100%;">加入課程</button>
+            </form>
+        {% endif %}
+    </div>
+    {% empty %}
+    <div class="glass-card text-center" style="grid-column: 1 / -1;">
+        <h3>目前沒有可供選修的課程。</h3>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

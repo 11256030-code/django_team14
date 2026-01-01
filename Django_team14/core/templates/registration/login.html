@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 400px;">
+        <h2 class="text-center mb-4" style="color: var(--primary);">歡迎回來</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-error">帳號或密碼錯誤</div>
+            {% endif %}
+            
+            <div class="form-group">
+                <label for="id_username">使用者名稱</label>
+                <input type="text" name="username" autofocus required id="id_username" placeholder="輸入使用者名稱">
+            </div>
+            
+            <div class="form-group">
+                <label for="id_password">密碼</label>
+                <input type="password" name="password" required id="id_password" placeholder="輸入密碼">
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%;">登入</button>
+        </form>
+        
+        <p class="text-center mt-4" style="margin-bottom: 0.5rem;">
+            <small style="color: var(--text-muted);">還沒有帳號？</small>
+        </p>
+        <div style="display: flex; gap: 1rem;">
+            <a href="{% url 'register_student' %}" class="btn btn-secondary" style="flex: 1; font-size: 0.85rem;">學生註冊</a>
+            <a href="{% url 'register_teacher' %}" class="btn btn-secondary" style="flex: 1; font-size: 0.85rem;">教師註冊</a>
+        </div>
+        
+        <p class="text-center mt-4">
+            <small style="color: var(--text-muted);">請聯繫管理員獲取帳號權限</small>
+        </p>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="text-center" style="padding: 4rem 0;">
+    <h1 style="font-size: 3rem; font-weight: 800; background: linear-gradient(to right, var(--primary), var(--secondary)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 1rem;">
+        歡迎來到 Mermind
+    </h1>
+    <p style="font-size: 1.25rem; color: var(--text-muted); margin-bottom: 2rem;">
+        先進的學生成績管理系統
+    </p>
+    <a href="{% url 'login' %}" class="btn btn-primary">開始使用</a>
+</div>
+{% endblock %}

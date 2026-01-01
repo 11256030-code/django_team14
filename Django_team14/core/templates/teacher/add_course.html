@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 500px;">
+        <h2 class="text-center mb-4" style="color: var(--primary);">新增課程</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-error">請檢查輸入資料</div>
+            {% endif %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field.errors }}
+                {{ field }}
+            </div>
+            {% endfor %}
+
+            <div class="flex-between">
+                <a href="{% url 'teacher_dashboard' %}" class="btn btn-secondary">取消</a>
+                <button type="submit" class="btn btn-primary">新增課程</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

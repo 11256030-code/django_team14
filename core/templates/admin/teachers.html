@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex-between mb-4">
+    <div>
+        <a href="{% url 'admin_dashboard' %}" style="color: var(--text-muted); font-size: 0.9rem;">&larr; 返回管理儀表板</a>
+        <h1 style="color: var(--primary); margin-top: 0.5rem;">👨‍🏫 教師管理</h1>
+        <p style="color: var(--text-muted);">管理系統中的所有教師帳號。</p>
+    </div>
+    <a href="{% url 'admin_add_teacher' %}" class="btn btn-primary">+ 新增教師</a>
+</div>
+
+{% if teachers %}
+<div class="glass-card">
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead>
+            <tr style="border-bottom: 2px solid #e5e7eb;">
+                <th style="text-align: left; padding: 1rem; font-weight: 600;">教師編號</th>
+                <th style="text-align: left; padding: 1rem; font-weight: 600;">姓名</th>
+                <th style="text-align: left; padding: 1rem; font-weight: 600;">登入帳號</th>
+                <th style="text-align: left; padding: 1rem; font-weight: 600;">信箱</th>
+                <th style="text-align: center; padding: 1rem; font-weight: 600;">操作</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for teacher in teachers %}
+            <tr style="border-bottom: 1px solid #e5e7eb;">
+                <td style="padding: 1rem;">{{ teacher.id }}</td>
+                <td style="padding: 1rem;">{{ teacher.user.name|default:"未設定" }}</td>
+                <td style="padding: 1rem;">
+                    <code style="background: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">{{ teacher.user.username }}</code>
+                </td>
+                <td style="padding: 1rem;">{{ teacher.user.email|default:"-" }}</td>
+                <td style="padding: 1rem; text-align: center;">
+                    <a href="/admin/core/teacher/{{ teacher.id }}/change/" style="color: var(--primary); font-size: 0.9rem; margin-right: 1rem;" target="_blank">編輯</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="mt-4" style="color: var(--text-muted); text-align: center;">
+    共 <strong>{{ teachers|length }}</strong> 位教師
+</div>
+{% else %}
+<div class="glass-card text-center">
+    <h3 style="color: var(--text-muted); margin-bottom: 1rem;">目前沒有教師</h3>
+    <a href="{% url 'admin_add_teacher' %}" class="btn btn-primary">新增第一位教師</a>
+</div>
+{% endif %}
+{% endblock %}

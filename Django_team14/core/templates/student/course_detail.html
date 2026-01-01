@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <a href="{% url 'student_dashboard' %}" style="color: var(--text-muted); font-size: 0.9rem;">&larr; 返回我的課程</a>
+    <h1 style="color: var(--primary); margin-top: 0.5rem;">{{ course.name }}</h1>
+</div>
+
+<div class="grid grid-2">
+    <!-- Score Card -->
+    <div class="glass-card">
+        <h3 class="mb-4">成績表現</h3>
+        <table style="margin-top: 0;">
+            <tr>
+                <th>期中成績</th>
+                <td style="text-align: right; font-weight: 600;">{{ enrollment.midterm_score|default:"-" }}</td>
+            </tr>
+            <tr>
+                <th>期末成績</th>
+                <td style="text-align: right; font-weight: 600;">{{ enrollment.final_score|default:"-" }}</td>
+            </tr>
+            <tr style="border-top: 2px solid #e5e7eb;">
+                <th style="color: var(--primary);">學期平均</th>
+                <td style="text-align: right; font-weight: 800; font-size: 1.25rem; color: var(--primary);">
+                    {{ enrollment.total_score|default:"-" }}
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <!-- Comments Section -->
+    <div class="glass-card">
+        <h3 class="mb-4">留言板</h3>
+        
+        <form method="post" class="mb-4">
+            {% csrf_token %}
+            <div class="form-group">
+                {{ form.content }}
+            </div>
+            <button type="submit" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">發布留言</button>
+        </form>
+
+        <div style="max-height: 300px; overflow-y: auto;">
+            {% for comment in comments %}
+            <div style="background-color: #f9fafb; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+                <div class="flex-between" style="margin-bottom: 0.5rem;">
+                    <strong>{{ comment.user.name }}</strong>
+                    {% if comment.user == request.user %}
+                    <div>
+                        <a href="{% url 'edit_comment' comment.pk %}" style="margin-right: 0.5rem; font-size: 0.8rem;">編輯</a>
+                        <a href="{% url 'delete_comment' comment.pk %}" style="color: #ef4444; font-size: 0.8rem;" onclick="return confirm('確定刪除？');">刪除</a>
+                    </div>
+                    {% endif %}
+                </div>
+                <p style="margin-bottom: 0.5rem;">{{ comment.content }}</p>
+                <small style="color: var(--text-muted);">{{ comment.created_at|date:"Y/m/d H:i" }}</small>
+            </div>
+            {% empty %}
+            <p style="color: var(--text-muted); text-align: center;">目前沒有留言。</p>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="color: var(--primary);">我的課程</h1>
+    <p style="color: var(--text-muted);">管理您的課程與學生成績。</p>
+    <a href="{% url 'add_course' %}" class="btn btn-primary" style="margin-top: 1rem;">新增課程</a>
+</div>
+
+{% if courses %}
+<div class="grid grid-3">
+    {% for course in courses %}
+    <div class="glass-card">
+        <h3 style="margin-bottom: 0.5rem;">{{ course.name }}</h3>
+        <p style="font-weight: 600; color: var(--secondary);">{{ course.course_code }}</p>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;">
+            {{ course.year }} - 第 {{ course.semester }} 學期
+        </p>
+        <a href="{% url 'teacher_course_detail' course.pk %}" class="btn btn-primary" style="width: 100%; text-align: center;">
+            管理成績
+        </a>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card text-center">
+    <h3>目前沒有指派的課程。</h3>
+</div>
+{% endif %}
+{% endblock %}

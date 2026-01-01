@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="glass-card" style="width: 100%; max-width: 500px;">
+        <a href="{% url 'admin_dashboard' %}" style="color: var(--text-muted); font-size: 0.9rem; display: inline-block; margin-bottom: 1rem;">&larr; 返回管理儀表板</a>
+        <h2 class="text-center mb-4" style="color: var(--primary);">👨‍🏫 新增教師帳號</h2>
+        
+        <form method="post">
+            {% csrf_token %}
+            {% if form.errors %}
+                <div class="alert alert-error" style="margin-bottom: 1rem;">
+                    <strong>請檢查輸入資料：</strong>
+                    {% for field, errors in form.errors.items %}
+                        <div>{{ field }}: {{ errors|join:", " }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+            
+            {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}" style="font-weight: 600;">{{ field.label }}</label>
+                {{ field.errors }}
+                {{ field }}
+                {% if field.help_text %}
+                    <small style="color: var(--text-muted); display: block; margin-top: 0.25rem;">
+                        {{ field.help_text|safe }}
+                    </small>
+                {% endif %}
+            </div>
+            {% endfor %}
+
+            <div class="flex-between mt-4">
+                <a href="{% url 'admin_dashboard' %}" class="btn btn-secondary">取消</a>
+                <button type="submit" class="btn btn-primary">建立帳號</button>
+            </div>
+        </form>
+        
+        <p class="text-center mt-4" style="color: var(--text-muted); font-size: 0.9rem;">
+            <a href="{% url 'admin_teachers' %}" style="color: var(--primary);">查看所有教師</a>
+        </p>
+    </div>
+</div>
+{% endblock %}

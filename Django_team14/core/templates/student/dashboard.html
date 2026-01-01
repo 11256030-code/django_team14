@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="mb-4">
+    <h1 style="color: var(--primary);">我的學習歷程</h1>
+    <p style="color: var(--text-muted);">追蹤您的學習進度與成績。</p>
+    <a href="{% url 'course_catalog' %}" class="btn btn-primary" style="margin-top: 1rem;">選課系統</a>
+</div>
+
+{% if average_score %}
+<div class="glass-card mb-4 flex-between" style="background: linear-gradient(135deg, var(--primary), var(--secondary)); color: white;">
+    <h3 style="color: white; margin: 0;">本學期平均成績</h3>
+    <span style="font-size: 2rem; font-weight: 800;">{{ average_score|floatformat:1 }}</span>
+</div>
+{% endif %}
+
+{% if enrollments %}
+<div class="grid grid-2">
+    {% for enrollment in enrollments %}
+    <div class="glass-card">
+        <div class="flex-between">
+            <h3 style="margin-bottom: 0.5rem;">{{ enrollment.course.name }}</h3>
+            <span class="badge" style="background: #e0e7ff; color: var(--primary); padding: 0.25rem 0.5rem; border-radius: 9999px; font-size: 0.75rem;">
+                {{ enrollment.course.year }} (第 {{ enrollment.course.semester }} 學期)
+            </span>
+        </div>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+            教師: {{ enrollment.course.teacher.user.name }}
+        </p>
+
+        <div style="margin-bottom: 1.5rem;">
+            <div class="flex-between" style="margin-bottom: 0.25rem;">
+                <small style="font-weight: 600;">學期平均</small>
+                <small style="font-weight: 600; color: var(--secondary);">{{ enrollment.total_score|default:"N/A" }}</small>
+            </div>
+            <div style="background: #e5e7eb; height: 8px; border-radius: 4px; overflow: hidden;">
+                <div style="background: var(--gradient-primary, linear-gradient(90deg, #4f46e5, #ec4899)); height: 100%; width: {{ enrollment.total_score|default:0 }}%;"></div>
+            </div>
+        </div>
+
+        <div style="display: flex; gap: 0.5rem;">
+            <a href="{% url 'student_course_detail' enrollment.pk %}" class="btn btn-secondary" style="flex: 1; text-align: center;">詳情</a>
+            <form action="{% url 'drop_course' enrollment.course.pk %}" method="post" style="flex: 0 0 auto;" onsubmit="return confirm('確定要退選此課程嗎？');">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary" style="background: #fee2e2; color: #ef4444; border: 1px solid #fecaca;">退選</button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="glass-card text-center">
+    <h3>您目前沒有修習任何課程。</h3>
+</div>
+{% endif %}
+{% endblock %}

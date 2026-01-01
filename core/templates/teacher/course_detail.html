@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex-between mb-4">
+    <div>
+        <a href="{% url 'teacher_dashboard' %}" style="color: var(--text-muted); font-size: 0.9rem;">&larr; 返回儀表板</a>
+        <h1 style="color: var(--primary); margin-top: 0.5rem;">{{ course.name }}</h1>
+        <p style="color: var(--text-muted);">{{ course.course_code }}</p>
+    </div>
+    <button type="submit" form="gradesForm" name="save_grades" class="btn btn-primary">儲存成績變更</button>
+</div>
+
+<div class="glass-card">
+    <form id="gradesForm" method="post">
+        {% csrf_token %}
+        <table>
+            <thead>
+                <tr>
+                    <th>學號</th>
+                    <th>姓名</th>
+                    <th style="width: 150px;">期中成績</th>
+                    <th style="width: 150px;">期末成績</th>
+                    <th>學期平均</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for enrollment in enrollments %}
+                <tr>
+                    <td style="font-family: monospace;">{{ enrollment.student.student_no }}</td>
+                    <td>{{ enrollment.student.user.name }}</td>
+                    <td>
+                        <input type="number" step="0.1" name="midterm_{{ enrollment.id }}" 
+                               value="{{ enrollment.midterm_score|default_if_none:'' }}" 
+                               style="padding: 0.5rem;">
+                    </td>
+                    <td>
+                        <input type="number" step="0.1" name="final_{{ enrollment.id }}" 
+                               value="{{ enrollment.final_score|default_if_none:'' }}" 
+                               style="padding: 0.5rem;">
+                    </td>
+                    <td style="font-weight: 600;">
+                        {{ enrollment.total_score|default_if_none:'-' }}
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center">目前沒有學生修課。</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </form>
+</div>
+
+<div class="glass-card mt-4">
+    <h3 class="mb-4">課程留言板</h3>
+    
+    <form method="post" class="mb-4">
+        {% csrf_token %}
+        <div class="form-group">
+            {{ comment_form.content }}
+        </div>
+        <button type="submit" name="post_comment" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.9rem;">發布留言</button>
+    </form>
+
+    <div style="max-height: 300px; overflow-y: auto;">
+        {% for comment in comments %}
+        <div style="background-color: #f9fafb; padding: 1rem; border-radius: 0.5rem; margin-bottom: 1rem;">
+            <div class="flex-between" style="margin-bottom: 0.5rem;">
+                <strong>{{ comment.user.name }} ({{ comment.user.role }})</strong>
+                {% if comment.user == request.user %}
+                <div>
+                    <a href="{% url 'edit_comment' comment.pk %}" style="margin-right: 0.5rem; font-size: 0.8rem;">編輯</a>
+                    <a href="{% url 'delete_comment' comment.pk %}" style="color: #ef4444; font-size: 0.8rem;" onclick="return confirm('確定刪除？');">刪除</a>
+                </div>
+                {% endif %}
+            </div>
+            <p style="margin-bottom: 0.5rem;">{{ comment.content }}</p>
+            <small style="color: var(--text-muted);">{{ comment.created_at|date:"Y/m/d H:i" }}</small>
+        </div>
+        {% empty %}
+        <p style="color: var(--text-muted); text-align: center;">目前沒有留言。</p>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}
